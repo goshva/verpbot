@@ -190,6 +190,12 @@ func (h *BotHandler) handleConfirmation(c telebot.Context, state *UserState, tex
     
     switch text {
     case "Да, все верно":
+        // Проверяем, есть ли база данных
+        if h.database == nil {
+            h.clearState(userID)
+            return c.Send("❌ База данных не доступна. Данные не могут быть сохранены.")
+        }
+        
         machine := &Machine{
             UserID:       userID,
             PhoneNumber:  state.PhoneNumber,
@@ -202,6 +208,7 @@ func (h *BotHandler) handleConfirmation(c telebot.Context, state *UserState, tex
             PhotoURL:     state.PhotoURL,
         }
         
+        // Исправлено: правильное название метода InsertMachine
         if err := h.database.InsertMachine(machine); err != nil {
             log.Printf("Error saving machine: %v", err)
             return c.Send("Ошибка при сохранении. Попробуйте позже.")
@@ -238,7 +245,7 @@ func (h *BotHandler) createSummary(state *UserState) string {
     }
     
     return fmt.Sprintf(
-        "📞 Телефон: %s\n🏪 Тип: %s\n📍 Координаты: %.6f, %.6f\n💰 Платежи: %s\n🏠 Адрес: %s",
+        "📞 Телефон: %s\n🏪 Тип: %s\n📍 Координаты: %.6f, %.6f\n💰 Платежи: %s\n🏠 Адрес: %s\n📸 Фото: [есть]",
         state.PhoneNumber, state.MachineType, state.LocationLat, state.LocationLon, 
         paymentType, state.Address)
 }
