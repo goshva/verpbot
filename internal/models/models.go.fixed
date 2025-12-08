@@ -1,0 +1,116 @@
+package models
+
+import (
+    "database/sql"
+    "time"
+)
+
+const (
+    StepPhoto = iota
+    StepPhone
+    StepMachineType
+    StepLocation
+    StepPayment
+    StepAddress
+    StepConfirmation
+    StepCallResult
+    StepCallNotes
+    StepSetNextCall
+)
+
+const (
+    CallResultSuccess = "success"
+    CallResultNoAnswer = "no_answer"
+    CallResultBusy = "busy"
+    CallResultWrong = "wrong_number"
+    CallResultOther = "other"
+)
+
+type UserState struct {
+    Step          int
+    PhoneNumber   string
+    MachineType   string
+    LocationLat   float64
+    LocationLon   float64
+    AcceptsCoins  bool
+    AcceptsBills  bool
+    Address       string
+    PhotoURL      string
+    Notes         string
+    TempData      string
+}
+
+type AdminState struct {
+    CurrentPage       int
+    CurrentMachineID  int
+    Action            string
+}
+
+type Machine struct {
+    ID            int
+    UserID        int64
+    PhoneNumber   string
+    MachineType   string
+    LocationLat   float64
+    LocationLon   float64
+    AcceptsCoins  bool
+    AcceptsBills  bool
+    Address       string
+    PhotoURL      string
+    IsActive      bool
+    CallCount     int
+    LastCallAt    sql.NullTime
+    NextCallAt    sql.NullTime
+    CreatedAt     time.Time
+    Notes         string
+}
+
+type MachineStats struct {
+    TotalMachines     int64
+    TotalByUser       int64
+    FirstMachineDate  time.Time
+    LastMachineDate   time.Time
+    ByMachineType     map[string]int64
+    ByPaymentType     map[string]int64
+    RecentMachines    []Machine
+}
+
+type CallResult struct {
+    ID           int
+    MachineID    int
+    UserID       int64
+    ResultType   string
+    Notes        string
+    NextCallDate time.Time
+    CreatedAt    time.Time
+}
+
+// Хелпер функции для работы с NullTime
+func ToNullTime(t time.Time) sql.NullTime {
+    if t.IsZero() {
+        return sql.NullTime{Valid: false}
+    }
+    return sql.NullTime{Time: t, Valid: true}
+}
+
+func FromNullTime(nt sql.NullTime) time.Time {
+    if nt.Valid {
+        return nt.Time
+    }
+    return time.Time{}
+}
+
+// Методы-помощники для Machine
+func (m *Machine) GetLastCallAt() time.Time {
+    return FromNullTime(m.LastCallAt)
+}
+
+func (m *Machine) GetNextCallAt() time.Time {
+    return FromNullTime(m.NextCallAt)
+}
+
+var AdminUsers = map[int64]bool{
+    // ID администраторов
+    190404167: true,
+    5163211996: true,
+}

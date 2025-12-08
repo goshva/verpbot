@@ -1,0 +1,121 @@
+package models
+
+import (
+	"database/sql"
+	"time"
+)
+
+// Machine структура для хранения данных об автомате
+type Machine struct {
+	ID           int            `json:"id"`
+	UserID       int64          `json:"user_id"`
+	PhoneNumber  string         `json:"phone_number"`
+	MachineType  string         `json:"machine_type"`
+	LocationLat  float64        `json:"location_lat"`
+	LocationLon  float64        `json:"location_lon"`
+	AcceptsCoins bool           `json:"accepts_coins"`
+	AcceptsBills bool           `json:"accepts_bills"`
+	Address      string         `json:"address"`
+	PhotoURL     string         `json:"photo_url"`
+	CreatedAt    time.Time      `json:"created_at"`
+	CallCount    int            `json:"call_count"`     // Количество звонков
+	LastCallAt   sql.NullTime   `json:"last_call_at"`   // Дата последнего звонка
+	NextCallAt   sql.NullTime   `json:"next_call_at"`   // Дата следующего звонка
+	Notes        string         `json:"notes"`          // Заметки по звонкам
+	IsActive     bool           `json:"is_active"`      // Активен ли автомат
+}
+
+// UserState структура для хранения состояния пользователя
+type UserState struct {
+	Step         int
+	PhoneNumber  string
+	MachineType  string
+	LocationLat  float64
+	LocationLon  float64
+	AcceptsCoins bool
+	AcceptsBills bool
+	Address      string
+	PhotoURL     string
+	Notes        string // Добавляем поле для заметок
+	TempData     string // Временное поле для хранения данных
+}
+
+// CallResult структура для хранения результата звонка
+type CallResult struct {
+	ID           int          `json:"id"`
+	MachineID    int          `json:"machine_id"`
+	AdminID      int64        `json:"admin_id"`
+	ResultType   string       `json:"result_type"`
+	Notes        string       `json:"notes"`
+	NextCallDate sql.NullTime `json:"next_call_date"`
+	CreatedAt    time.Time    `json:"created_at"`
+}
+
+// MachineStats структура для хранения статистики
+type MachineStats struct {
+	TotalMachines    int64
+	TotalByUser      int64
+	ByMachineType    map[string]int64
+	ByPaymentType    map[string]int64
+	RecentMachines   []Machine
+	FirstMachineDate time.Time
+	LastMachineDate  time.Time
+}
+
+// Константы для шагов диалога
+const (
+	StepPhoto = iota
+	StepPhone
+	StepMachineType
+	StepLocation
+	StepPayment
+	StepAddress
+	StepConfirmation
+	StepCallResult     // Новый шаг для результата звонка
+	StepCallNotes      // Шаг для заметок звонка
+	StepSetNextCall    // Шаг для установки даты следующего звонка
+)
+
+// Константы для типов результата звонка
+const (
+	CallResultSuccess  = "success"      // Успешный звонок
+	CallResultNoAnswer = "no_answer"    // Нет ответа
+	CallResultBusy     = "busy"         // Занято
+	CallResultWrong    = "wrong_number" // Неправильный номер
+	CallResultOther    = "other"        // Другое
+)
+
+// AdminUsers список администраторов
+var AdminUsers = map[int64]bool{
+	190404167:  true,  // Первый администратор
+	5163211996: true,  // Второй администратор
+}
+
+// AdminState для хранения состояния админа
+type AdminState struct {
+	CurrentMachineID int    // Текущий просматриваемый автомат
+	CurrentPage      int    // Текущая страница списка
+	Action           string // Текущее действие
+}
+
+// Helper методы для удобства работы с NullTime
+func (m *Machine) GetLastCallAt() time.Time {
+	if m.LastCallAt.Valid {
+		return m.LastCallAt.Time
+	}
+	return time.Time{}
+}
+
+func (m *Machine) GetNextCallAt() time.Time {
+	if m.NextCallAt.Valid {
+		return m.NextCallAt.Time
+	}
+	return time.Time{}
+}
+
+func (c *CallResult) GetNextCallDate() time.Time {
+	if c.NextCallDate.Valid {
+		return c.NextCallDate.Time
+	}
+	return time.Time{}
+}
